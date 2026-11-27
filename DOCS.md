@@ -741,3 +741,20 @@ prints the banner and the prompts.
 ember could print but not read, so a program could not take data from anywhere, and `ember count.em < words.txt` was not possible. `input()` reads one line of standard input and returns it without its line ending, or `nil` once input runs out, so a filter is a `while line != nil` loop. Only one ending is taken off, `\n` or `\r\n`, so spaces at the end of a line and empty lines come through as they were. `input("name? ")` writes the prompt first, with no newline and flushed, as Python's does. It is not written when `echo` is off, which is how the tests run programs.
 
 A program piped in as the script has used up standard input itself, so `input()` there returns `nil` at once. To feed data, name the program as a file. The test runs the built binary with a file and four lines piped in, CRLF, empty, padded with spaces, and a last line with no ending, and reads back the prompt, each line's length, and the `nil` after the end.
+
+## Overflow from the other operators
+
+`10 ** 400` is refused, but `10 ** 300 * 10 ** 300` printed `inf`, and so did
+`+`, `-` and `/` past the largest float; `inf - inf` then gave `NaN`, which
+compares unequal to everything. Operands are always finite, since no literal,
+power or parsed number can be infinite, so an infinite result can only be an
+overflow. `+`, `-`, `*`, `/` and `**` now build their result through one
+`finite()` helper, which refuses it with "the result of OP is too large to
+hold". Results too small to hold go to 0, as before. The tree-walker still
+computes without the check, as it does for division.
+
+The cost, measured with the old and new binaries run alternately in one shell
+loop, 12 runs each, on a loop of three million adds and multiplies: about 5%,
+340 ms against 358 ms at the fastest. Programs that do more than arithmetic pay
+less. The check sat in `arith()` first, then moved out of line as a cold
+function; neither changed the cost.

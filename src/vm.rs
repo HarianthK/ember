@@ -105,6 +105,16 @@ impl Default for Vm {
     }
 }
 
+// Operands are always finite, so an infinite result is an overflow; refused, as ** is.
+#[inline(always)]
+fn finite(n: f64, overflow: &'static str) -> Result<Value, &'static str> {
+    if n.is_finite() {
+        Ok(Value::Number(n))
+    } else {
+        Err(overflow)
+    }
+}
+
 impl Vm {
     pub fn new() -> Self {
         let mut vm = Vm {
@@ -455,7 +465,9 @@ impl Vm {
                         [.., Value::Number(_), Value::Number(_)]
                     ) =>
                 {
-                    self.arith("+", at, |x, y| Ok(Value::Number(x + y)))?
+                    self.arith("+", at, |x, y| {
+                        finite(x + y, "the result of + is too large to hold")
+                    })?
                 }
                 Op::Add => {
                     let b = self.pop();
@@ -483,14 +495,18 @@ impl Vm {
                     };
                     self.stack.push(result);
                 }
-                Op::Sub => self.arith("-", at, |x, y| Ok(Value::Number(x - y)))?,
+                Op::Sub => self.arith("-", at, |x, y| {
+                    finite(x - y, "the result of - is too large to hold")
+                })?,
                 Op::Mul
                     if matches!(
                         self.stack.as_slice(),
                         [.., Value::Number(_), Value::Number(_)]
                     ) =>
                 {
-                    self.arith("*", at, |x, y| Ok(Value::Number(x * y)))?
+                    self.arith("*", at, |x, y| {
+                        finite(x * y, "the result of * is too large to hold")
+                    })?
                 }
                 Op::Mul => {
                     let b = self.pop();
@@ -503,7 +519,7 @@ impl Vm {
                     if y == 0.0 {
                         Err("division by zero")
                     } else {
-                        Ok(Value::Number(x / y))
+                        finite(x / y, "the result of / is too large to hold")
                     }
                 })?,
                 Op::Rem => self.arith("%", at, |x, y| {
@@ -519,10 +535,8 @@ impl Vm {
                         Err("zero to a negative power")
                     } else if x < 0.0 && y.fract() != 0.0 {
                         Err("a negative number to a fractional power")
-                    } else if x.powf(y).is_infinite() {
-                        Err("the result of ** is too large to hold")
                     } else {
-                        Ok(Value::Number(x.powf(y)))
+                        finite(x.powf(y), "the result of ** is too large to hold")
                     }
                 })?,
                 Op::Neg => match self.pop() {

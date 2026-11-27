@@ -78,6 +78,21 @@ fn runtime_errors_say_what_and_where() {
     assert!(err("print(10 ** 400)").contains("too large"));
     assert!(err(&format!("print({})", "9".repeat(400))).contains("too large"));
     assert_eq!(out("print(10 ** 300 > 1)"), ["true"]);
+    // The other operators overflowed to inf, and inf - inf to NaN, with no error.
+    for (src, op) in [
+        ("print(10 ** 300 * 10 ** 300)", "*"),
+        ("print(10 ** 308 + 10 ** 308)", "+"),
+        ("print(0 - 10 ** 308 - 10 ** 308)", "-"),
+        ("print(10 ** 308 / 10 ** -10)", "/"),
+        ("let x = 10 ** 300\nx *= 10 ** 300", "*"),
+    ] {
+        let e = err(src);
+        assert!(
+            e.contains(&format!("the result of {op} is too large to hold")),
+            "{src}: {e}"
+        );
+    }
+    assert_eq!(out("print(10 ** -300 * 10 ** -300)"), ["0"]);
     assert!(err("print((-8) ** 0.5)").contains("a negative number to a fractional power"));
     assert!(err("print(2 ** \"a\")").contains("** needs two numbers, not a number and a string"));
     assert!(err("print(1 < nil)").contains("< needs two numbers"));
