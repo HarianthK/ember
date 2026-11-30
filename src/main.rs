@@ -3,7 +3,7 @@ use ember::compiler::compile;
 use ember::parser::parse;
 use ember::vm::Vm;
 use ember::{needs_more, repl_line};
-use std::io::{BufRead, Write};
+use std::io::{BufRead, IsTerminal, Read, Write};
 use std::process::ExitCode;
 
 // One VM for the whole session, so what one line defines the next can use.
@@ -46,20 +46,27 @@ fn main() -> ExitCode {
 
 fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let Some(path) = args.iter().find(|a| !a.starts_with("--")) else {
-        if args.is_empty() {
-            return repl();
-        }
-        eprintln!("usage: ember [FILE.em [--parse | --dis]]");
-        return ExitCode::FAILURE;
-    };
-    let src = match std::fs::read_to_string(path) {
-        Ok(src) => src,
-        Err(e) => {
-            eprintln!("ember: cannot read {path}: {e}");
+    // A program piped in (ember < game.em) runs as a script: no banner, prompts or echo.
+    let piped = args.is_empty() && !std::io::stdin().is_terminal();
+    let path = match args.iter().find(|a| !a.starts_with("--")) {
+        Some(path) => path.as_str(),
+        None if piped => "<stdin>",
+        None if args.is_empty() => return repl(),
+        None => {
+            eprintln!("usage: ember [FILE.em [--parse | --dis]], or a program on standard input");
             return ExitCode::FAILURE;
         }
     };
+    let mut src = String::new();
+    let read = if piped {
+        std::io::stdin().read_to_string(&mut src).map(|_| ())
+    } else {
+        std::fs::read_to_string(path).map(|s| src = s)
+    };
+    if let Err(e) = read {
+        eprintln!("ember: cannot read {path}: {e}");
+        return ExitCode::FAILURE;
+    }
     let fail = |e: &dyn std::fmt::Display| {
         eprintln!("{path}: {e}");
         ExitCode::FAILURE

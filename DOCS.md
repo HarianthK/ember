@@ -723,3 +723,15 @@ unknown character, as anything else would be; inside a comment it is skipped
 and inside a string it is kept. The unknown-character message also showed only
 the first byte of a character, so `é` came out as `Ã`; it now shows the whole
 character.
+
+## A program on standard input
+
+With no file named, `ember` started the REPL, whatever stdin was. So
+`ember < game.em` or `echo 'print(1)' | ember` printed the banner and a `> `
+prompt before every line. Each line ran on its own, and an error still
+exited 0, so a script or a pipe could not trust the output or the exit
+code. Now, when stdin is not a terminal and no arguments are given, ember
+reads all of stdin and runs it as one script. That is what python and node
+do. Errors are named `<stdin>:` and exit 1. A terminal still gets the REPL.
+The test pipes in a two-line program and a throwing one; the old binary
+prints the banner and the prompts.

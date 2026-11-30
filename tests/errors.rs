@@ -216,6 +216,40 @@ fn the_program_reads_nesting_the_main_thread_could_not() {
     assert_eq!(String::from_utf8_lossy(&ran.stdout).trim(), "7", "{ran:?}");
 }
 
+// A piped program ran in the REPL, so its output came with a banner and "> " prompts, and
+// an error still exited 0. It now runs as a script, as python and node do.
+#[test]
+fn a_program_on_standard_input_runs_as_a_script() {
+    use std::io::Write;
+    let piped = |src: &str| {
+        let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_ember"))
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(src.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let ran = piped("let x = 2\nprint(x)\nprint(x * 3)\n");
+    assert!(ran.status.success(), "{ran:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&ran.stdout).replace("\r\n", "\n"),
+        "2\n6\n"
+    );
+    let failed = piped("print(1)\nthrow \"no\"\n");
+    assert!(!failed.status.success(), "{failed:?}");
+    assert!(
+        String::from_utf8_lossy(&failed.stderr).starts_with("<stdin>:"),
+        "{failed:?}"
+    );
+}
+
 // The lexer took a 0 byte for the end of input, so anything after a NUL was silently dropped.
 #[test]
 fn a_nul_byte_is_an_error_not_the_end_of_the_program() {
