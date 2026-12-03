@@ -969,7 +969,7 @@ fn name_of(constants: &[Value], k: u16) -> &str {
     }
 }
 
-const NATIVES: [Native; 28] = [
+const NATIVES: [Native; 29] = [
     Native {
         name: "print",
         arity: None,
@@ -1109,6 +1109,11 @@ const NATIVES: [Native; 28] = [
         name: "replace",
         arity: Some(3),
         call: native_replace,
+    },
+    Native {
+        name: "input",
+        arity: None,
+        call: native_input,
     },
 ];
 
@@ -1590,6 +1595,37 @@ fn native_print(vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
     }
     vm.output.push(line);
     Ok(Value::Nil)
+}
+
+// The next line of standard input without its line ending, or nil once input runs out.
+// A prompt, if given, is written first with no newline after it.
+fn native_input(vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
+    use std::io::{BufRead, Write};
+    if args.len() > 1 {
+        return Err(format!(
+            "input takes a prompt or nothing, not {} values",
+            args.len()
+        ));
+    }
+    if let (Some(prompt), true) = (args.first(), vm.echo) {
+        print!("{}", vm.heap.show(prompt));
+        std::io::stdout().flush().ok();
+    }
+    let mut line = String::new();
+    match std::io::stdin().lock().read_line(&mut line) {
+        Ok(0) => Ok(Value::Nil),
+        Ok(_) => {
+            // Only the one line ending goes, so trailing spaces and empty lines survive.
+            if line.ends_with('\n') {
+                line.pop();
+                if line.ends_with('\r') {
+                    line.pop();
+                }
+            }
+            Ok(Value::Str(line))
+        }
+        Err(e) => Err(format!("could not read input: {e}")),
+    }
 }
 
 // Seconds since the program's first call to it, for timing code from inside the language.

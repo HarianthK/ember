@@ -104,7 +104,7 @@ try { parse_age("-3") } catch e { print("rejected:", e.code) }
 ```
 
 Built in: `print`, `str`, `format`, `num`, `len`, `push`, `pop`, `sort`, `reverse`, `min`, `max`, `abs`, `round`, `sum`, `slice`, `find`, `startswith`, `endswith`, `upper`, `lower`, `replace`, `keys`, `has`, `range`,
-`join`, `split`, `floor` and `clock`, written in Rust; and `map`, `filter`, `sort_by` and
+`join`, `split`, `floor`, `clock` and `input`, written in Rust; and `map`, `filter`, `sort_by` and
 `reduce`, written in ember itself, in [src/prelude.em](src/prelude.em).
 
 ## How fast

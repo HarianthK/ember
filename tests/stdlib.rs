@@ -392,3 +392,33 @@ fn startswith_and_endswith_compare_the_ends_of_a_string() {
     );
     assert!(err("endswith(5, \"a\")").contains("endswith needs a string, not a number"));
 }
+
+// There was no way to read anything in, so ember could not be a filter. input() reads one line,
+// without its ending, \n or \r\n, and gives nil when input runs out.
+#[test]
+fn input_reads_standard_input_a_line_at_a_time() {
+    use std::io::Write;
+    let path = std::env::temp_dir().join("ember-input-test.em");
+    std::fs::write(
+        &path,
+        "let line = input(\"? \")\nwhile line != nil { print(len(line), line); line = input() }\nprint(input())",
+    )
+    .unwrap();
+    let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_ember"))
+        .arg(&path)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let fed = b"a b\r\n\n  spaced  \nlast";
+    child.stdin.take().unwrap().write_all(fed).unwrap();
+    let ran = child.wait_with_output().unwrap();
+    std::fs::remove_file(&path).ok();
+    assert!(ran.status.success(), "{ran:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&ran.stdout).replace("\r\n", "\n"),
+        "? 3 a b\n0 \n10   spaced  \n4 last\nnil\n"
+    );
+    assert!(err("input(1, 2)").contains("input takes a prompt or nothing, not 2 values"));
+}

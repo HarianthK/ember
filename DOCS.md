@@ -735,3 +735,9 @@ reads all of stdin and runs it as one script. That is what python and node
 do. Errors are named `<stdin>:` and exit 1. A terminal still gets the REPL.
 The test pipes in a two-line program and a throwing one; the old binary
 prints the banner and the prompts.
+
+## Reading input
+
+ember could print but not read, so a program could not take data from anywhere, and `ember count.em < words.txt` was not possible. `input()` reads one line of standard input and returns it without its line ending, or `nil` once input runs out, so a filter is a `while line != nil` loop. Only one ending is taken off, `\n` or `\r\n`, so spaces at the end of a line and empty lines come through as they were. `input("name? ")` writes the prompt first, with no newline and flushed, as Python's does. It is not written when `echo` is off, which is how the tests run programs.
+
+A program piped in as the script has used up standard input itself, so `input()` there returns `nil` at once. To feed data, name the program as a file. The test runs the built binary with a file and four lines piped in, CRLF, empty, padded with spaces, and a last line with no ending, and reads back the prompt, each line's length, and the `nil` after the end.
