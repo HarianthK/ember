@@ -744,7 +744,7 @@ A program piped in as the script has used up standard input itself, so `input()`
 
 ## trim
 
-`input()` keeps spaces at the end of a line, so a filter comparing a line to a word needed a loop of `slice` calls to clean it. `trim(s)` takes whitespace off both ends and nothing from the middle, using Rust's `str::trim`, so it counts Unicode spaces such as U+3000 and the no-break space as well as tabs and ``. The test fails when only the front is trimmed.
+`input()` keeps spaces at the end of a line, so a filter comparing a line to a word needed a loop of `slice` calls to clean it. `trim(s)` takes whitespace off both ends and nothing from the middle, using Rust's `str::trim`, so it counts Unicode spaces such as U+3000 and the no-break space as well as tabs and `\r`. The test fails when only the front is trimmed.
 
 ## Overflow from the other operators
 
