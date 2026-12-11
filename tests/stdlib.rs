@@ -422,3 +422,12 @@ fn input_reads_standard_input_a_line_at_a_time() {
     );
     assert!(err("input(1, 2)").contains("input takes a prompt or nothing, not 2 values"));
 }
+
+#[test]
+fn trim_takes_whitespace_off_both_ends_only() {
+    assert_eq!(
+        out("print(\"[\" + trim(\"  a b \t\r\") + \"]\", len(trim(\" \u{3000}x\u{00a0}\")), len(trim(\"   \")))"),
+        ["[a b] 1 0"]
+    );
+    assert!(err("trim(3)").contains("trim needs a string, not a number"));
+}

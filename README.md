@@ -103,7 +103,7 @@ fn parse_age(text) {
 try { parse_age("-3") } catch e { print("rejected:", e.code) }
 ```
 
-Built in: `print`, `str`, `format`, `num`, `len`, `push`, `pop`, `sort`, `reverse`, `min`, `max`, `abs`, `round`, `sum`, `slice`, `find`, `startswith`, `endswith`, `upper`, `lower`, `replace`, `keys`, `has`, `range`,
+Built in: `print`, `str`, `format`, `num`, `len`, `push`, `pop`, `sort`, `reverse`, `min`, `max`, `abs`, `round`, `sum`, `slice`, `find`, `startswith`, `endswith`, `upper`, `lower`, `trim`, `replace`, `keys`, `has`, `range`,
 `join`, `split`, `floor`, `clock` and `input`, written in Rust; and `map`, `filter`, `sort_by` and
 `reduce`, written in ember itself, in [src/prelude.em](src/prelude.em).
 
@@ -126,7 +126,7 @@ and the others.
 
 ## Checking it
 
-172 tests, one file per part of the language: parsing, the chunk, running
+173 tests, one file per part of the language: parsing, the chunk, running
 expressions, calls, closures, lists, slices, maps, loops, errors, the collector, the
 REPL and the standard library. Five more run every program on both the VM and the
 tree-walker, which share only the parser, and require the same output. They all pass a

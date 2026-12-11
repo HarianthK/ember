@@ -983,7 +983,7 @@ fn name_of(constants: &[Value], k: u16) -> &str {
     }
 }
 
-const NATIVES: [Native; 29] = [
+const NATIVES: [Native; 30] = [
     Native {
         name: "print",
         arity: None,
@@ -1120,6 +1120,11 @@ const NATIVES: [Native; 29] = [
         call: native_lower,
     },
     Native {
+        name: "trim",
+        arity: Some(1),
+        call: native_trim,
+    },
+    Native {
         name: "replace",
         arity: Some(3),
         call: native_replace,
@@ -1204,6 +1209,14 @@ fn native_replace(_vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
             b.type_name(),
             c.type_name()
         )),
+    }
+}
+
+// Whitespace off both ends, Unicode's idea of it, so a line from input() can be compared.
+fn native_trim(_vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
+    match &args[0] {
+        Value::Str(s) => Ok(Value::Str(s.trim().to_string())),
+        other => Err(format!("trim needs a string, not a {}", other.type_name())),
     }
 }
 

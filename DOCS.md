@@ -742,6 +742,10 @@ ember could print but not read, so a program could not take data from anywhere, 
 
 A program piped in as the script has used up standard input itself, so `input()` there returns `nil` at once. To feed data, name the program as a file. The test runs the built binary with a file and four lines piped in, CRLF, empty, padded with spaces, and a last line with no ending, and reads back the prompt, each line's length, and the `nil` after the end.
 
+## trim
+
+`input()` keeps spaces at the end of a line, so a filter comparing a line to a word needed a loop of `slice` calls to clean it. `trim(s)` takes whitespace off both ends and nothing from the middle, using Rust's `str::trim`, so it counts Unicode spaces such as U+3000 and the no-break space as well as tabs and ``. The test fails when only the front is trimmed.
+
 ## Overflow from the other operators
 
 `10 ** 400` is refused, but `10 ** 300 * 10 ** 300` printed `inf`, and so did
