@@ -76,6 +76,18 @@ print(total)"#;
 }
 
 #[test]
+fn remove_takes_a_key_out_of_a_map_and_returns_its_value() {
+    // The map is shared, so the key is gone from every name for it.
+    let src = r#"let m = {"a": 1, "b": [2]}
+let same = m
+print(remove(m, "b"), keys(same), has(m, "b"), len(m))"#;
+    assert_eq!(out(src), [r#"[2] ["a"] false 1"#]);
+    assert!(err(r#"remove({}, "x")"#).contains(r#"the map has no key "x""#));
+    assert!(err("remove({}, 1)").contains("map keys must be strings, not a number"));
+    assert!(err(r#"remove([1], "x")"#).contains("remove needs a map, not a list"));
+}
+
+#[test]
 fn a_map_inside_itself_prints_without_recursing_forever() {
     assert_eq!(out("let m = {}\nm.me = m\nprint(m)"), [r#"{"me": {...}}"#]);
     assert_eq!(

@@ -983,7 +983,7 @@ fn name_of(constants: &[Value], k: u16) -> &str {
     }
 }
 
-const NATIVES: [Native; 30] = [
+const NATIVES: [Native; 31] = [
     Native {
         name: "print",
         arity: None,
@@ -1013,6 +1013,11 @@ const NATIVES: [Native; 30] = [
         name: "has",
         arity: Some(2),
         call: native_has,
+    },
+    Native {
+        name: "remove",
+        arity: Some(2),
+        call: native_remove,
     },
     Native {
         name: "str",
@@ -1584,6 +1589,22 @@ fn native_has(vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
             other.type_name()
         )),
         (other, _) => Err(format!("has needs a map, not a {}", other.type_name())),
+    }
+}
+
+// Takes a key out of a map and gives back its value; a missing key is an error, as reading it is.
+fn native_remove(vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
+    match (&args[0], &args[1]) {
+        (Value::Map(r), Value::Str(key)) => vm
+            .heap
+            .map_mut(*r)
+            .remove(key)
+            .ok_or_else(|| format!("the map has no key {key:?}")),
+        (Value::Map(_), other) => Err(format!(
+            "map keys must be strings, not a {}",
+            other.type_name()
+        )),
+        (other, _) => Err(format!("remove needs a map, not a {}", other.type_name())),
     }
 }
 
