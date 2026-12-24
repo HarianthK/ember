@@ -746,6 +746,10 @@ A program piped in as the script has used up standard input itself, so `input()`
 
 `input()` keeps spaces at the end of a line, so a filter comparing a line to a word needed a loop of `slice` calls to clean it. `trim(s)` takes whitespace off both ends and nothing from the middle, using Rust's `str::trim`, so it counts Unicode spaces such as U+3000 and the no-break space as well as tabs and `\r`. The test fails when only the front is trimmed.
 
+## ceil
+
+`floor` rounded down and nothing rounded up, so paging through 25 items ten at a time needed `floor((n + 9) / 10)`, which nobody gets right the first time. `ceil(x)` is the next whole number up, as Python's `math.ceil` is, and the test's expected values come from running that on the same six inputs. One detail: Rust's `ceil` of -0.5 is negative zero, which would print as `-0`, so 0.0 is added to turn it into plain 0. A string is an error in the same words as `floor`. The test fails when the negative zero is left in, when `ceil` rounds down, and when it rounds to the nearest instead.
+
 ## remove
 
 A map could gain keys and change them but never lose one, so a program tracking open items, say, had to mark them done and skip them forever after. `remove(m, key)` takes the key out and returns its value, as Python's `dict.pop` does. A missing key is an error with the same words as reading it, `the map has no key "x"`, because ember already treats a missing key as a mistake rather than a value, and `has()` is there to ask first. Maps are shared, so the key is gone under every name for the map, which the test checks through a second name. The test fails when `remove` only reads the value and leaves the key.

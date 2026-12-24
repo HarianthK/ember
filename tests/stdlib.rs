@@ -423,6 +423,16 @@ fn input_reads_standard_input_a_line_at_a_time() {
     assert!(err("input(1, 2)").contains("input takes a prompt or nothing, not 2 values"));
 }
 
+// Expected values are Python's math.ceil of 7/2, -7/2, -0.5, 3, 0.2 and -4.
+#[test]
+fn ceil_rounds_up_to_a_whole_number() {
+    assert_eq!(
+        out("print(ceil(7 / 2), ceil(-7 / 2), ceil(-0.5), ceil(3), ceil(0.2), ceil(-4))"),
+        ["4 -3 0 3 1 -4"]
+    );
+    assert!(err("ceil(\"3\")").contains("ceil needs a number, not a string"));
+}
+
 #[test]
 fn trim_takes_whitespace_off_both_ends_only() {
     assert_eq!(

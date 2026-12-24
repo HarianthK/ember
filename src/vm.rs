@@ -983,7 +983,7 @@ fn name_of(constants: &[Value], k: u16) -> &str {
     }
 }
 
-const NATIVES: [Native; 31] = [
+const NATIVES: [Native; 32] = [
     Native {
         name: "print",
         arity: None,
@@ -1058,6 +1058,11 @@ const NATIVES: [Native; 31] = [
         name: "floor",
         arity: Some(1),
         call: native_floor,
+    },
+    Native {
+        name: "ceil",
+        arity: Some(1),
+        call: native_ceil,
     },
     Native {
         name: "sort",
@@ -1562,6 +1567,14 @@ fn native_floor(_vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
     match &args[0] {
         Value::Number(n) => Ok(Value::Number(n.floor())),
         other => Err(format!("floor needs a number, not a {}", other.type_name())),
+    }
+}
+
+// The next whole number up; adding 0.0 turns -0 into 0, so ceil(-0.5) prints 0 as Python's does.
+fn native_ceil(_vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
+    match &args[0] {
+        Value::Number(n) => Ok(Value::Number(n.ceil() + 0.0)),
+        other => Err(format!("ceil needs a number, not a {}", other.type_name())),
     }
 }
 
