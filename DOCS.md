@@ -770,3 +770,7 @@ loop, 12 runs each, on a loop of three million adds and multiplies: about 5%,
 340 ms against 358 ms at the fastest. Programs that do more than arithmetic pay
 less. The check sat in `arith()` first, then moved out of line as a cold
 function; neither changed the cost.
+
+## values
+
+`keys` was the only way to look inside a map, so reading every value meant `for k in keys(m) { ... m[k] ... }`. `values(m)` returns a new list of the values in the order of their sorted keys, the same order `keys` and `for` use, so `values(m)[i]` is the value of `keys(m)[i]`. The list is a new one, so pushing to it leaves the map alone, but the values in it are the same shared lists and maps the map holds, as with every other copy in ember. The test checks the order against what Python's `[d[k] for k in sorted(d)]` gives, that pushing to the result does not change the map, and that a list inside a map is shared, not copied. Running the values in reverse key order and returning nil are each caught.

@@ -983,7 +983,7 @@ fn name_of(constants: &[Value], k: u16) -> &str {
     }
 }
 
-const NATIVES: [Native; 32] = [
+const NATIVES: [Native; 33] = [
     Native {
         name: "print",
         arity: None,
@@ -1008,6 +1008,11 @@ const NATIVES: [Native; 32] = [
         name: "keys",
         arity: Some(1),
         call: native_keys,
+    },
+    Native {
+        name: "values",
+        arity: Some(1),
+        call: native_values,
     },
     Native {
         name: "has",
@@ -1591,6 +1596,16 @@ fn native_keys(vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
             Ok(vm.new_list(keys))
         }
         other => Err(format!("keys needs a map, not a {}", other.type_name())),
+    }
+}
+
+fn native_values(vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
+    match &args[0] {
+        Value::Map(r) => {
+            let values = vm.heap.map(*r).values().cloned().collect();
+            Ok(vm.new_list(values))
+        }
+        other => Err(format!("values needs a map, not a {}", other.type_name())),
     }
 }
 

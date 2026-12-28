@@ -76,6 +76,20 @@ print(total)"#;
 }
 
 #[test]
+fn values_come_in_the_order_of_their_sorted_keys() {
+    // Python's [d[k] for k in sorted(d)] gives [1, 2, 3] for this map.
+    let src = r#"let m = {"c": 3, "a": 1, "b": 2}
+let vs = values(m)
+push(vs, 99)
+let inner = [0]
+let n = {"x": inner}
+push(values(n)[0], 5)
+print(vs, len(m), values({}), inner)"#;
+    assert_eq!(out(src), ["[1, 2, 3, 99] 3 [] [0, 5]"]);
+    assert!(err("values([1])").contains("values needs a map, not a list"));
+}
+
+#[test]
 fn remove_takes_a_key_out_of_a_map_and_returns_its_value() {
     // The map is shared, so the key is gone from every name for it.
     let src = r#"let m = {"a": 1, "b": [2]}
