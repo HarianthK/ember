@@ -983,7 +983,7 @@ fn name_of(constants: &[Value], k: u16) -> &str {
     }
 }
 
-const NATIVES: [Native; 33] = [
+const NATIVES: [Native; 34] = [
     Native {
         name: "print",
         arity: None,
@@ -1068,6 +1068,11 @@ const NATIVES: [Native; 33] = [
         name: "ceil",
         arity: Some(1),
         call: native_ceil,
+    },
+    Native {
+        name: "sqrt",
+        arity: Some(1),
+        call: native_sqrt,
     },
     Native {
         name: "sort",
@@ -1580,6 +1585,18 @@ fn native_ceil(_vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
     match &args[0] {
         Value::Number(n) => Ok(Value::Number(n.ceil() + 0.0)),
         other => Err(format!("ceil needs a number, not a {}", other.type_name())),
+    }
+}
+
+// The square root; a negative number is an error, as in Python's math.sqrt, not a NaN that prints oddly.
+fn native_sqrt(_vm: &mut Vm, args: &[Value]) -> Result<Value, String> {
+    match &args[0] {
+        Value::Number(n) if *n < 0.0 => Err(format!(
+            "sqrt needs a number that is not negative, not {}",
+            Value::Number(*n)
+        )),
+        Value::Number(n) => Ok(Value::Number(n.sqrt())),
+        other => Err(format!("sqrt needs a number, not a {}", other.type_name())),
     }
 }
 

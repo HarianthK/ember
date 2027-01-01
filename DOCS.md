@@ -774,3 +774,8 @@ function; neither changed the cost.
 ## values
 
 `keys` was the only way to look inside a map, so reading every value meant `for k in keys(m) { ... m[k] ... }`. `values(m)` returns a new list of the values in the order of their sorted keys, the same order `keys` and `for` use, so `values(m)[i]` is the value of `keys(m)[i]`. The list is a new one, so pushing to it leaves the map alone, but the values in it are the same shared lists and maps the map holds, as with every other copy in ember. The test checks the order against what Python's `[d[k] for k in sorted(d)]` gives, that pushing to the result does not change the map, and that a list inside a map is shared, not copied. Running the values in reverse key order and returning nil are each caught.
+
+## sqrt
+
+There was no square root, so `x ** 0.5` was the only way, and `(-4) ** 0.5` gives a NaN that prints oddly. `sqrt(x)` is the square root as Rust's `f64::sqrt` computes it, which is the correctly rounded result, the same one Python's `math.sqrt` gives. A negative number is an error, as it is in Python, and a string is an error in the same words as `floor`. The test's expected values come from running `math.sqrt` on the same six inputs: 2, 144, 0.25, 0, 2 ** 100 and 10 ** 15. No `+ 0.0` is added as `ceil` does, because Python's `sqrt(-0.0)` is also negative zero. The test fails when the negative check is removed and when another function, such as `floor`, stands in for the root.
+

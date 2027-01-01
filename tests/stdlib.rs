@@ -423,6 +423,17 @@ fn input_reads_standard_input_a_line_at_a_time() {
     assert!(err("input(1, 2)").contains("input takes a prompt or nothing, not 2 values"));
 }
 
+// Expected values are Python's math.sqrt of 2, 144, 0.25, 0, 2 ** 100 and 10 ** 15, printed with repr.
+#[test]
+fn sqrt_takes_the_square_root_and_refuses_a_negative() {
+    assert_eq!(
+        out("print(sqrt(2), sqrt(144), sqrt(0.25), sqrt(0), sqrt(2 ** 100), sqrt(10 ** 15))"),
+        ["1.4142135623730951 12 0.5 0 1125899906842624 31622776.60168379"]
+    );
+    assert!(err("sqrt(-4)").contains("sqrt needs a number that is not negative"));
+    assert!(err("sqrt(\"4\")").contains("sqrt needs a number, not a string"));
+}
+
 // Expected values are Python's math.ceil of 7/2, -7/2, -0.5, 3, 0.2 and -4.
 #[test]
 fn ceil_rounds_up_to_a_whole_number() {
